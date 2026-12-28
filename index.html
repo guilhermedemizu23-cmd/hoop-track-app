@@ -146,5 +146,86 @@ ${s.made} cestas de ${s.total} arremessos • ${s.percent}% de aproveitamento
 }
 render();
 </script>
+  <style>
+.camera-box{
+  background:#142138;
+  border:1px solid #263a55;
+  border-radius:18px;
+  padding:18px;
+  margin-top:20px;
+}
+.camera-box video{
+  width:100%;
+  border-radius:12px;
+  background:#000;
+  margin-top:12px;
+}
+.camera-buttons{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+.camera-buttons button{
+  flex:1;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  font-weight:bold;
+  background:#45e69a;
+}
+#cameraStatus{
+  color:#aab7ca;
+  margin-top:12px;
+}
+</style>
+
+<section class="camera-box">
+  <h2>📷 Câmera de treinamento</h2>
+  <p>Posicione o celular mostrando a cesta.</p>
+
+  <video id="cameraVideo" autoplay playsinline muted></video>
+
+  <div class="camera-buttons">
+    <button onclick="startCamera()">Abrir câmera</button>
+    <button onclick="stopCamera()">Parar</button>
+  </div>
+
+  <p id="cameraStatus">Câmera desligada.</p>
+</section>
+
+<script>
+let cameraStream = null;
+
+async function startCamera(){
+  const status = document.getElementById("cameraStatus");
+  const video = document.getElementById("cameraVideo");
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "environment"
+      },
+      audio: false
+    });
+
+    video.srcObject = cameraStream;
+    status.textContent = "Câmera funcionando!";
+  } catch(error) {
+    status.textContent =
+      "Não foi possível abrir a câmera. Verifique a permissão.";
+  }
+}
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  document.getElementById("cameraVideo").srcObject = null;
+  document.getElementById("cameraStatus").textContent =
+    "Câmera desligada.";
+}
+</script>
 </body>
 </html>
