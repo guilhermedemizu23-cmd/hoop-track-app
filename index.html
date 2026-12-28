@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>HOOP TRACK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f4f7fb;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#111c30;border-bottom:1px solid #26344b}
+header h1{margin:0;color:#45e69a;font-size:27px}
+header p{color:#aab7ca;margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:#142138;border:1px solid #263954;border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 15px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#0d192b;padding:15px;border-radius:12px}
+.stat strong{display:block;font-size:26px;color:#45e69a;margin-top:7px}
+.stat span{font-size:13px;color:#aab7ca}
+.accuracy{height:12px;background:#26344b;border-radius:20px;overflow:hidden;margin-top:12px}
+#bar{height:100%;width:0;background:#45e69a;transition:.2s}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:16px 10px;font-size:15px;font-weight:bold;cursor:pointer}
+.make{background:#45e69a;color:#07150e}
+.miss{background:#ff6678;color:#26070c}
+.secondary{background:#263954;color:#fff;width:100%;margin-top:10px}
+.history-item{padding:12px 0;border-bottom:1px solid #263954;color:#cbd5e1;font-size:14px}
+.empty{color:#8493a8;font-size:14px}
+footer{text-align:center;color:#8493a8;font-size:12px;padding:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏀 HOOP TRACK</h1>
+<p>Seu treinamento. Seus números. Sua evolução.</p>
+</header>
+<main>
+<section class="card">
+<h2>📊 Estatísticas da sessão</h2>
+<div class="stats">
+<div class="stat"><span>ACERTOS</span><strong id="made">0</strong></div>
+<div class="stat"><span>ERROS</span><strong id="missed">0</strong></div>
+<div class="stat"><span>TOTAL</span><strong id="total">0</strong></div>
+<div class="stat"><span>APROVEITAMENTO</span><strong id="percent">0%</strong></div>
+</div>
+<div class="accuracy"><div id="bar"></div></div>
+</section>
+
+<section class="card">
+<h2>🎯 Registrar arremesso</h2>
+<div class="buttons">
+<button class="make" onclick="shot(true)">✓ CESTA</button>
+<button class="miss" onclick="shot(false)">✕ ERRO</button>
+</div>
+<button class="secondary" onclick="undo()">↶ Desfazer último arremesso</button>
+<button class="secondary" onclick="finish()">🏁 Finalizar sessão</button>
+</section>
+
+<section class="card">
+<h2>📚 Histórico de sessões</h2>
+<div id="history" class="empty">Nenhuma sessão finalizada ainda.</div>
+</section>
+
+<section class="card">
+<h2>⚙️ Sessão atual</h2>
+<button class="secondary" onclick="resetSession()">🗑️ Zerar sessão atual</button>
+</section>
+<footer>HOOP TRACK • Evolua a cada arremesso.</footer>
+</main>
+
+<script>
+let shots = JSON.parse(localStorage.getItem("hoopShots") || "[]");
+let sessions = JSON.parse(localStorage.getItem("hoopSessions") || "[]");
+
+function save(){
+localStorage.setItem("hoopShots",JSON.stringify(shots));
+localStorage.setItem("hoopSessions",JSON.stringify(sessions));
+}
+
+function shot(result){
+shots.push(result);
+save();
+render();
+}
+
+function undo(){
+if(shots.length){
+shots.pop();
+save();
+render();
+}
+}
+
+function resetSession(){
+if(!shots.length)return;
+if(confirm("Deseja zerar os arremessos desta sessão?")){
+shots=[];
+save();
+render();
+}
+}
+
+function finish(){
+if(!shots.length){
+alert("Registre pelo menos um arremesso primeiro.");
+return;
+}
+let made=shots.filter(Boolean).length;
+let total=shots.length;
+let percent=Math.round(made/total*100);
+sessions.unshift({
+date:new Date().toLocaleString("pt-BR"),
+made,total,percent
+});
+shots=[];
+save();
+render();
+alert("Sessão finalizada e salva no histórico!");
+}
+
+function render(){
+let made=shots.filter(Boolean).length;
+let missed=shots.length-made;
+let percent=shots.length?Math.round(made/shots.length*100):0;
+document.getElementById("made").textContent=made;
+document.getElementById("missed").textContent=missed;
+document.getElementById("total").textContent=shots.length;
+document.getElementById("percent").textContent=percent+"%";
+document.getElementById("bar").style.width=percent+"%";
+
+let history=document.getElementById("history");
+if(!sessions.length){
+history.innerHTML="Nenhuma sessão finalizada ainda.";
+history.className="empty";
+}else{
+history.className="";
+history.innerHTML=sessions.map(s=>
+`<div class="history-item">
+<strong>${s.date}</strong><br>
+${s.made} cestas de ${s.total} arremessos • ${s.percent}% de aproveitamento
+</div>`
+).join("");
+}
+}
+render();
+</script>
+</body>
+</html>
